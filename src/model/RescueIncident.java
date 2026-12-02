@@ -12,6 +12,7 @@ public class RescueIncident {
     private String location;
     private boolean immediateDanger;
     private String environmentalRisk;
+    private RescueTeam assignedTeam;
     private String priority;
     private String status;
     private Reporter reporter;
@@ -93,5 +94,13 @@ public class RescueIncident {
 
     public void setImmediateDanger(boolean immediateDanger) {
         this.immediateDanger = immediateDanger;
+    }
+
+    public RescueTeam getAssignedTeam() {
+        return assignedTeam;
+    }
+
+    public void setAssignedTeam(RescueTeam assignedTeam) {
+        this.assignedTeam = assignedTeam;
     }
 }
