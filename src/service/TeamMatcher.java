@@ -5,18 +5,22 @@ import model.Animal;
 import model.Equipment;
 import model.RescueIncident;
 import model.RescueTeam;
+import model.TeamStatus;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class TeamMatcher {
 
-
     public List<RescueTeam> findSuitableTeams(
             RescueIncident incident,
             List<RescueTeam> allTeams) {
 
         List<RescueTeam> suitableTeams = new ArrayList<>();
+
+        if (incident == null || allTeams == null) {
+            return suitableTeams;
+        }
 
         for (RescueTeam team : allTeams) {
 
@@ -28,13 +32,15 @@ public class TeamMatcher {
         return suitableTeams;
     }
 
-
     public boolean isSuitable(
             RescueTeam team,
             RescueIncident incident) {
 
+        if (team == null || incident == null) {
+            return false;
+        }
 
-        if (team.getStatus().equalsIgnoreCase("Unavailable")) {
+        if (team.getStatus() == TeamStatus.UNAVAILABLE) {
             return false;
         }
 
@@ -43,12 +49,16 @@ public class TeamMatcher {
             return false;
         }
 
-
         Animal animal = incident.getAnimal();
+
+        if (animal == null) {
+            return false;
+        }
 
         if (!containsIgnoreCase(
                 team.getSupportedCategories(),
                 animal.getAnimalCategory())) {
+
             return false;
         }
 
@@ -61,6 +71,10 @@ public class TeamMatcher {
             for (String item : requiredItems) {
 
                 String requirement = item.trim();
+
+                if (requirement.isEmpty()) {
+                    continue;
+                }
 
                 boolean skillAvailable = containsIgnoreCase(
                         team.getSkills(), requirement);
@@ -77,13 +91,18 @@ public class TeamMatcher {
         return true;
     }
 
-
     private boolean containsIgnoreCase(
-            List<String> values, String requiredValue) {
+            List<String> values,
+            String requiredValue) {
+
+        if (values == null || requiredValue == null) {
+            return false;
+        }
 
         for (String value : values) {
 
-            if (value.equalsIgnoreCase(requiredValue.trim())) {
+            if (value != null &&
+                    value.equalsIgnoreCase(requiredValue.trim())) {
                 return true;
             }
         }
@@ -91,19 +110,24 @@ public class TeamMatcher {
         return false;
     }
 
-
     private boolean hasAvailableEquipment(
-            RescueTeam team, String requirement) {
+            RescueTeam team,
+            String requirement) {
 
         for (Equipment equipment : team.getEquipment()) {
 
-            if (equipment.isAvailable()
-                    && (equipment.getEquipmentName()
-                    .equalsIgnoreCase(requirement)
-                    || equipment.getEquipmentCategory()
-                    .equalsIgnoreCase(requirement))) {
+            if (equipment != null && equipment.isAvailable()) {
 
-                return true;
+                if ((equipment.getEquipmentName() != null &&
+                        equipment.getEquipmentName()
+                                .equalsIgnoreCase(requirement))
+                        ||
+                        (equipment.getEquipmentCategory() != null &&
+                                equipment.getEquipmentCategory()
+                                        .equalsIgnoreCase(requirement))) {
+
+                    return true;
+                }
             }
         }
 

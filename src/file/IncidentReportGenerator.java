@@ -1,6 +1,7 @@
 
 package file;
 
+import model.IncidentStatus;
 import model.RescueIncident;
 
 import java.io.IOException;
@@ -10,14 +11,12 @@ import java.util.List;
 
 public class IncidentReportGenerator {
 
-    private IncidentFileManager incidentFileManager;
+    private final IncidentFileManager incidentFileManager;
 
-    // Constructor
     public IncidentReportGenerator() {
         incidentFileManager = new IncidentFileManager();
     }
 
-    // Generate a report containing all incidents
     public void generateAllIncidentsReport(
             List<RescueIncident> incidents,
             Path filePath) throws IOException {
@@ -28,7 +27,6 @@ public class IncidentReportGenerator {
         );
     }
 
-    // Generate a report containing pending incidents
     public void generatePendingReport(
             List<RescueIncident> incidents,
             Path filePath) throws IOException {
@@ -38,8 +36,10 @@ public class IncidentReportGenerator {
 
         for (RescueIncident incident : incidents) {
 
-            if (incident.getStatus().equalsIgnoreCase(
-                    "Pending Assignment")) {
+            if (incident.getStatus()
+                    == IncidentStatus.PENDING_ASSIGNMENT
+                    || incident.getStatus()
+                    == IncidentStatus.REPORTED) {
 
                 pendingIncidents.add(incident);
             }
@@ -51,7 +51,6 @@ public class IncidentReportGenerator {
         );
     }
 
-    // Generate a report containing completed incidents
     public void generateCompletedReport(
             List<RescueIncident> incidents,
             Path filePath) throws IOException {
@@ -61,8 +60,8 @@ public class IncidentReportGenerator {
 
         for (RescueIncident incident : incidents) {
 
-            if (incident.getStatus().equalsIgnoreCase(
-                    "Completed")) {
+            if (incident.getStatus()
+                    == IncidentStatus.COMPLETED) {
 
                 completedIncidents.add(incident);
             }

@@ -6,6 +6,10 @@ import model.Reporter;
 import model.RescueIncident;
 import model.RescueTeam;
 
+import model.IncidentStatus;
+import model.PriorityLevel;
+import model.TeamStatus;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -69,8 +73,9 @@ public class IncidentFileManager {
                     incident.getLocation(),
                     String.valueOf(incident.isImmediateDanger()),
                     incident.getEnvironmentalRisk(),
-                    incident.getPriority(),
-                    incident.getStatus(),
+                    incident.getPriority().name(),
+                    incident.getStatus().name(),incident.getPriority().name(),
+                    incident.getStatus().name(),
                     reporter.getPersonId(),
                     reporter.getName(),
                     reporter.getContactNumber(),
@@ -131,8 +136,13 @@ public class IncidentFileManager {
                     reporter
             );
 
-            incident.setPriority(row[9]);
-            incident.setStatus(row[10]);
+            incident.setPriority(
+                    PriorityLevel.fromString(row[9])
+            );
+
+            incident.setStatus(
+                    IncidentStatus.fromString(row[10])
+            );
 
             incident.setReportedAt(
                     LocalDateTime.parse(row[16])
@@ -151,7 +161,7 @@ public class IncidentFileManager {
                     incident.setAssignedTeam(assignedTeam);
 
                     assignedTeam.addAssignedIncident(incident);
-                    assignedTeam.setStatus("Assigned");
+                    assignedTeam.setStatus(TeamStatus.ASSIGNED);
                 }
             }
 

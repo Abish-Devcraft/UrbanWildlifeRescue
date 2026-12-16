@@ -13,8 +13,8 @@ public class RescueIncident {
     private boolean immediateDanger;
     private String environmentalRisk;
     private RescueTeam assignedTeam;
-    private String priority;
-    private String status;
+    private PriorityLevel priority;
+    private IncidentStatus status;
     private Reporter reporter;
     private LocalDateTime reportedAt;
 
@@ -33,8 +33,8 @@ public class RescueIncident {
         this.environmentalRisk = environmentalRisk;
         this.reporter = reporter;
 
-        this.priority = "Not Assessed";
-        this.status = "Pending Assignment";
+        this.priority = PriorityLevel.NOT_ASSESSED;
+        this.status = IncidentStatus.PENDING_ASSIGNMENT;
         this.reportedAt = LocalDateTime.now();
     }
 
@@ -63,11 +63,11 @@ public class RescueIncident {
         return environmentalRisk;
     }
 
-    public String getPriority() {
+    public PriorityLevel getPriority() {
         return priority;
     }
 
-    public String getStatus() {
+    public IncidentStatus getStatus() {
         return status;
     }
 
@@ -79,12 +79,12 @@ public class RescueIncident {
         return reportedAt;
     }
 
-    // Setters
-    public void setPriority(String priority) {
+
+    public void setPriority(PriorityLevel priority) {
         this.priority = priority;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(IncidentStatus status) {
         this.status = status;
     }
 

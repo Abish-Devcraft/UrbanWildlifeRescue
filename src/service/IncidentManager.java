@@ -6,6 +6,8 @@ import model.RescueTeam;
 
 import java.util.ArrayList;
 import java.util.List;
+import model.IncidentStatus;
+import model.TeamStatus;
 
 public class IncidentManager {
 
@@ -84,24 +86,25 @@ public class IncidentManager {
         team.addAssignedIncident(incident);
 
         incident.setAssignedTeam(team);
-        incident.setStatus("Assigned");
-        team.setStatus("Assigned");
+        incident.setStatus(IncidentStatus.ASSIGNED);
+        team.setStatus(TeamStatus.ASSIGNED);
 
         return true;
     }
 
 
     public void updateIncidentStatus(
-            RescueIncident incident, String status) {
+            RescueIncident incident,
+            IncidentStatus status) {
 
-        if (incident == null || status == null || status.isBlank()) {
+        if (incident == null || status == null) {
             return;
         }
 
         incident.setStatus(status);
 
-
-        if (status.equalsIgnoreCase("Completed")) {
+        if (status == IncidentStatus.COMPLETED
+                || status == IncidentStatus.CANCELLED) {
 
             RescueTeam assignedTeam = incident.getAssignedTeam();
 
@@ -109,12 +112,13 @@ public class IncidentManager {
 
                 assignedTeam.removeAssignedIncident(incident);
 
-
                 if (assignedTeam.getCurrentWorkload() == 0) {
-                    assignedTeam.setStatus("Available");
+                    assignedTeam.setStatus(TeamStatus.AVAILABLE);
                 } else {
-                    assignedTeam.setStatus("Assigned");
+                    assignedTeam.setStatus(TeamStatus.ASSIGNED);
                 }
+
+                incident.setAssignedTeam(null);
             }
         }
     }
@@ -125,8 +129,7 @@ public class IncidentManager {
         for (RescueIncident incident : incidents) {
 
             if (incident.getStatus()
-                    .equalsIgnoreCase("Pending Assignment")) {
-
+                    == IncidentStatus.PENDING_ASSIGNMENT) {
                 pending.add(incident);
             }
         }

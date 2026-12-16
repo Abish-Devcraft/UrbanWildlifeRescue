@@ -1,6 +1,7 @@
 
 package service;
 
+import model.PriorityLevel;
 import model.RescueIncident;
 
 public class PriorityCalculator {
@@ -58,25 +59,26 @@ public class PriorityCalculator {
         return score;
     }
 
-    public String calculatePriority(RescueIncident incident) {
+    public PriorityLevel calculatePriority(
+            RescueIncident incident) {
 
         int score = calculateScore(incident);
 
         if (score >= 75) {
-            return "Critical";
+            return PriorityLevel.CRITICAL;
         } else if (score >= 55) {
-            return "High";
+            return PriorityLevel.HIGH;
         } else if (score >= 35) {
-            return "Medium";
+            return PriorityLevel.MEDIUM;
         } else {
-            return "Low";
+            return PriorityLevel.LOW;
         }
     }
 
+    public void updateIncidentPriority(
+            RescueIncident incident) {
 
-    public void updateIncidentPriority(RescueIncident incident) {
-
-        String priority = calculatePriority(incident);
+        PriorityLevel priority = calculatePriority(incident);
 
         incident.setPriority(priority);
     }

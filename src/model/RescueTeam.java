@@ -15,7 +15,7 @@ public class RescueTeam {
     private List<String> skills;
     private List<Equipment> equipment;
 
-    private String status;
+    private TeamStatus status;
     private int maxSimultaneousIncidents;
     private List<RescueIncident> assignedIncidents;
 
@@ -25,7 +25,7 @@ public class RescueTeam {
                       List<String> supportedCategories,
                       List<String> skills,
                       List<Equipment> equipment,
-                      String status,
+                      TeamStatus status,
                       int maxSimultaneousIncidents) {
 
         this.teamId = teamId;
@@ -66,7 +66,7 @@ public class RescueTeam {
         return new ArrayList<>(equipment);
     }
 
-    public String getStatus() {
+    public TeamStatus getStatus() {
         return status;
     }
 
@@ -78,8 +78,8 @@ public class RescueTeam {
         return new ArrayList<>(assignedIncidents);
     }
 
-    // Setters
-    public void setStatus(String status) {
+ 
+    public void setStatus(TeamStatus status) {
         this.status = status;
     }
 
@@ -87,7 +87,7 @@ public class RescueTeam {
         this.maxSimultaneousIncidents = maximum;
     }
 
-    // Relationship management methods
+
     public void addMember(RescueOfficer officer) {
         members.add(officer);
     }

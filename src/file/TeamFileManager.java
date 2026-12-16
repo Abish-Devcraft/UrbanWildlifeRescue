@@ -4,6 +4,7 @@ package file;
 import model.Equipment;
 import model.RescueOfficer;
 import model.RescueTeam;
+import model.TeamStatus;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -25,7 +26,6 @@ public class TeamFileManager {
             "equipment"
     };
 
-    // Encode text safely for storage inside a CSV field
     private String encode(String value) {
 
         if (value == null) {
@@ -39,7 +39,6 @@ public class TeamFileManager {
                 );
     }
 
-    // Decode stored text
     private String decode(String value) {
 
         if (value == null || value.isEmpty()) {
@@ -51,7 +50,6 @@ public class TeamFileManager {
         return new String(decoded, StandardCharsets.UTF_8);
     }
 
-    // Convert a list of strings into one CSV field
     private String encodeStringList(List<String> values) {
 
         List<String> encodedValues = new ArrayList<>();
@@ -63,7 +61,6 @@ public class TeamFileManager {
         return String.join(";", encodedValues);
     }
 
-    // Restore a list of strings
     private List<String> decodeStringList(String value) {
 
         List<String> decodedValues = new ArrayList<>();
@@ -81,7 +78,6 @@ public class TeamFileManager {
         return decodedValues;
     }
 
-    // Save rescue teams into a CSV file
     public void saveTeams(
             List<RescueTeam> teams,
             Path filePath) throws IOException {
@@ -92,7 +88,6 @@ public class TeamFileManager {
 
         for (RescueTeam team : teams) {
 
-            // Save team members
             List<String> members = new ArrayList<>();
 
             for (RescueOfficer officer : team.getMembers()) {
@@ -108,7 +103,6 @@ public class TeamFileManager {
                 members.add(member);
             }
 
-            // Save team equipment
             List<String> equipmentItems = new ArrayList<>();
 
             for (Equipment equipment : team.getEquipment()) {
@@ -127,8 +121,9 @@ public class TeamFileManager {
             String[] row = {
                     encode(team.getTeamId()),
                     encode(team.getTeamName()),
-                    encode(team.getStatus()),
-                    String.valueOf(team.getMaxSimultaneousIncidents()),
+                    encode(team.getStatus().name()),
+                    String.valueOf(
+                            team.getMaxSimultaneousIncidents()),
                     encodeStringList(team.getSupportedCategories()),
                     encodeStringList(team.getSkills()),
                     String.join(";", members),
@@ -141,7 +136,6 @@ public class TeamFileManager {
         CsvUtil.writeCsv(filePath, rows);
     }
 
-    // Load rescue teams from a CSV file
     public List<RescueTeam> loadTeams(
             Path filePath) throws IOException {
 
@@ -149,12 +143,15 @@ public class TeamFileManager {
 
         List<RescueTeam> teams = new ArrayList<>();
 
-        // Skip the CSV header
         for (int i = 1; i < rows.size(); i++) {
 
             String[] row = rows.get(i);
 
-            // Restore team members
+            if (row.length < HEADERS.length) {
+                throw new IOException(
+                        "Invalid team CSV record at row " + (i + 1));
+            }
+
             List<RescueOfficer> members = new ArrayList<>();
 
             if (!row[6].isEmpty()) {
@@ -164,6 +161,11 @@ public class TeamFileManager {
                 for (String record : memberRecords) {
 
                     String[] values = record.split("~", -1);
+
+                    if (values.length != 5) {
+                        throw new IOException(
+                                "Invalid rescue officer record.");
+                    }
 
                     RescueOfficer officer = new RescueOfficer(
                             decode(values[0]),
@@ -177,16 +179,21 @@ public class TeamFileManager {
                 }
             }
 
-            // Restore equipment
             List<Equipment> equipmentItems = new ArrayList<>();
 
             if (!row[7].isEmpty()) {
 
-                String[] equipmentRecords = row[7].split(";", -1);
+                String[] equipmentRecords =
+                        row[7].split(";", -1);
 
                 for (String record : equipmentRecords) {
 
                     String[] values = record.split("~", -1);
+
+                    if (values.length != 5) {
+                        throw new IOException(
+                                "Invalid equipment record.");
+                    }
 
                     Equipment equipment = new Equipment(
                             decode(values[0]),
@@ -200,7 +207,6 @@ public class TeamFileManager {
                 }
             }
 
-            // Restore the rescue team
             RescueTeam team = new RescueTeam(
                     decode(row[0]),
                     decode(row[1]),
@@ -208,7 +214,7 @@ public class TeamFileManager {
                     decodeStringList(row[4]),
                     decodeStringList(row[5]),
                     equipmentItems,
-                    decode(row[2]),
+                    TeamStatus.fromString(decode(row[2])),
                     Integer.parseInt(row[3])
             );
 
