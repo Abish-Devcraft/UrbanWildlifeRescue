@@ -103,4 +103,8 @@ public class RescueIncident {
     public void setAssignedTeam(RescueTeam assignedTeam) {
         this.assignedTeam = assignedTeam;
     }
+
+    public void setReportedAt(LocalDateTime reportedAt) {
+        this.reportedAt = reportedAt;
+    }
 }

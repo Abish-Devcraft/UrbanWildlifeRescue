@@ -1,0 +1,2 @@
+"incidentId","animalId","animalCategory","condition","specialRequirements","numberOfAnimals","location","immediateDanger","environmentalRisk","priority","status","reporterId","reporterName","reporterContact","reporterEmail","reporterType","reportedAt","assignedTeamId"
+"INC100","AN100","Bird","Injured","Animal Handling","2","Negombo","true","Medium","High","Pending Assignment","REP100","Sarah","0772222222","sarah@example.com","Public","2026-12-09T18:57:25.936563600",""
