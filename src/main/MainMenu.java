@@ -129,10 +129,15 @@ public class MainMenu {
 
         } catch (IOException | RuntimeException e) {
 
-            persistenceReady = false;
-            System.out.println("Data initialization warning: " + e.getMessage());
-            System.out.println("The application will continue with the data loaded so far.");
-        }
+        persistenceReady = false;
+
+        System.out.println("\n!!! INITIALIZATION FAILED !!!");
+        System.out.println("Reason: " + e.getMessage());
+
+        e.printStackTrace();
+
+        System.out.println("CSV saving is disabled to protect your data.");
+    }
     }
 
 

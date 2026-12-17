@@ -1,1 +1,6 @@
 "animalId","animalCategory","condition","specialRequirements"
+"100001","dog","Injured","Animal Handling"
+"100002","bird","Trapped","Bird Handling"
+"100003","cat","Critical","Animal Handling"
+"100004","snake","Displaced","Snake Handling"
+"100005","deer","Injured","Wildlife Handling"

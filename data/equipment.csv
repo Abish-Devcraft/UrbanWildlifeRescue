@@ -1,1 +1,7 @@
 "equipmentId","equipmentName","equipmentCategory","condition","available"
+"EQU100","Bird Rescue Net","Bird Handling","Good","true"
+"EQU101","Animal Rescue Cage","Animal Handling","Good","true"
+"EQU102","First Aid Kit","Medical","Good","true"
+"EQU103","Snake Capture Kit","Snake Handling","Good","true"
+"EQU104","Protective Gloves","Safety","Good","true"
+"EQU105","AXE","SORE","NONE","true"
