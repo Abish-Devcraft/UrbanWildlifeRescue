@@ -1,6 +1,8 @@
 
 package main;
 
+import exception.MissingEquipmentException;
+import exception.TeamUnavailableException;
 import file.AnimalFileManager;
 import file.EquipmentFileManager;
 import file.IncidentFileManager;
@@ -19,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+
+
 
 public class MainMenu {
 
@@ -63,9 +67,7 @@ public class MainMenu {
         initializeData();
     }
 
-    // =====================================================
-    // INITIALIZATION
-    // =====================================================
+
 
     private void initializeData() {
 
@@ -75,7 +77,7 @@ public class MainMenu {
             System.out.println("\n--- SYSTEM INITIALIZATION ---");
             System.out.println("Data directory: " + dataDirectory.toAbsolutePath());
 
-            // Missing or zero-byte files are treated as empty datasets.
+
             people.clear();
             if (Files.exists(peoplePath) && Files.size(peoplePath) > 0) {
                 people.addAll(personFileManager.loadPeople(peoplePath));
@@ -115,27 +117,25 @@ public class MainMenu {
                 manager.addTeam(team);
             }
             for (RescueIncident incident : loadedIncidents) {
-                manager.addIncident(incident);
+                manager.loadIncident(incident);
             }
 
             persistenceReady = true;
-            // Writes headers for any missing files and persists the default coordinator.
+
             saveAllData();
 
             System.out.println("\nSystem initialization completed.");
             System.out.println("Accounts loaded: " + people.size());
 
         } catch (IOException | RuntimeException e) {
-            // The application remains usable in memory even if a file is malformed.
+
             persistenceReady = false;
             System.out.println("Data initialization warning: " + e.getMessage());
             System.out.println("The application will continue with the data loaded so far.");
         }
     }
 
-    // =====================================================
-    // DEFAULT COORDINATOR
-    // =====================================================
+
 
     private void createDefaultCoordinator(String id) {
 
@@ -174,9 +174,6 @@ public class MainMenu {
         createDefaultCoordinator(adminId);
     }
 
-    // =====================================================
-    // LOAD DATA FROM DIRECTORY
-    // =====================================================
 
     private void loadDataFromDirectory(Path directory)
             throws IOException {
@@ -333,9 +330,7 @@ public class MainMenu {
         }
     }
 
-    // =====================================================
-    // SAVE ALL DATA
-    // =====================================================
+
 
     private void saveAllData() {
 
@@ -449,9 +444,7 @@ public class MainMenu {
         return new ArrayList<>(uniqueEquipment.values());
     }
 
-    // =====================================================
-    // MAIN MENU
-    // =====================================================
+
 
     public void start() {
 
@@ -487,9 +480,7 @@ public class MainMenu {
         }
     }
 
-    // =====================================================
-    // LOGIN
-    // =====================================================
+
 
     private void login() {
 
@@ -529,9 +520,7 @@ public class MainMenu {
         System.out.println("Invalid username or password.");
     }
 
-    // =====================================================
-    // REPORTER REGISTRATION
-    // =====================================================
+
 
 
     private void registerReporter() {
@@ -668,9 +657,7 @@ public class MainMenu {
         return false;
     }
 
-    // =====================================================
-    // COORDINATOR MENU
-    // =====================================================
+
 
     private void coordinatorMenu(RescueCoordinator coordinator) {
 
@@ -695,7 +682,8 @@ public class MainMenu {
             System.out.println("13. Manage Rescue Teams (CRUD)");
             System.out.println("14. Manage Incidents (CRUD)");
             System.out.println("15. Update My Profile");
-            System.out.println("16. Logout");
+            System.out.println("16. Run Concurrent Processing");
+            System.out.println("17. Logout");
 
             int choice = readInt("Enter choice: ");
 
@@ -718,8 +706,11 @@ public class MainMenu {
                     case 13 -> manageTeams();
                     case 14 -> manageIncidents();
                     case 15 -> updateCoordinatorProfile(coordinator);
-                    case 16 -> running = false;
 
+                    case 16 -> new service.ConcurrentProcessor()
+                            .processAllConcurrently(manager);
+
+                    case 17 -> running = false;
                     default -> System.out.println("Invalid choice.");
                 }
 
@@ -1066,9 +1057,7 @@ public class MainMenu {
         manager = replacement;
     }
 
-    // =====================================================
-    // CSV IMPORT
-    // =====================================================
+
 
     private void importCsvData() {
 
@@ -1103,9 +1092,7 @@ public class MainMenu {
         }
     }
 
-    // =====================================================
-    // OFFICER REGISTRATION
-    // =====================================================
+
 
     private void registerOfficer() {
 
@@ -1145,9 +1132,7 @@ public class MainMenu {
         );
     }
 
-    // =====================================================
-    // REPORTER MENU
-    // =====================================================
+
 
     private void reporterMenu(Reporter reporter) {
 
@@ -1183,9 +1168,7 @@ public class MainMenu {
         }
     }
 
-    // =====================================================
-    // INCIDENT REGISTRATION
-    // =====================================================
+
 
     private void registerIncident(Person reporter) {
 
@@ -1322,9 +1305,7 @@ public class MainMenu {
         }
     }
 
-    // =====================================================
-    // OFFICER MENU
-    // =====================================================
+
 
     private void officerMenu(RescueOfficer officer) {
 
@@ -1411,9 +1392,7 @@ public class MainMenu {
         }
     }
 
-    // =====================================================
-    // TEAM MANAGEMENT
-    // =====================================================
+
 
     private void registerTeam() {
 
@@ -1579,9 +1558,6 @@ public class MainMenu {
         }
     }
 
-    // =====================================================
-    // TEAM ASSIGNMENT
-    // =====================================================
 
     private void assignTeam() {
 
@@ -1613,8 +1589,17 @@ public class MainMenu {
             return;
         }
 
-        boolean assigned =
-                manager.assignTeam(incident, selectedTeam);
+        boolean assigned;
+
+        try {
+            assigned = manager.assignTeam(incident, selectedTeam);
+
+        } catch (TeamUnavailableException
+                 | MissingEquipmentException e) {
+
+            System.out.println("Assignment Error: " + e.getMessage());
+            return;
+        }
 
         if (assigned) {
 
@@ -1632,9 +1617,7 @@ public class MainMenu {
         }
     }
 
-    // =====================================================
-    // INCIDENT STATUS
-    // =====================================================
+
 
     private void updateStatus() {
 
@@ -1666,9 +1649,7 @@ public class MainMenu {
         );
     }
 
-    // =====================================================
-    // VIEW INCIDENTS
-    // =====================================================
+
 
     private void viewIncidents() {
 
@@ -1716,9 +1697,7 @@ public class MainMenu {
         }
     }
 
-    // =====================================================
-    // INPUT HELPERS
-    // =====================================================
+
 
     private List<String> parseList(String input) {
 

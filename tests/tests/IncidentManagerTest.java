@@ -1,9 +1,7 @@
 
 package tests;
 
-import exception.IncidentNotFoundException;
-import exception.InvalidIncidentException;
-import exception.InvalidTeamException;
+import exception.*;
 import model.*;
 import org.junit.jupiter.api.Test;
 import service.IncidentManager;
@@ -324,4 +322,112 @@ class IncidentManagerTest {
                         "INC001", null
                 ));
     }
+
+
+    @Test
+    void testAssignUnavailableTeamThrowsException() {
+        IncidentManager manager = createManager();
+
+        RescueIncident incident = createIncident();
+
+        RescueTeam team = new RescueTeam(
+                "T002",
+                "Unavailable Bird Team",
+                new ArrayList<>(),
+                List.of("Bird"),
+                List.of("First Aid"),
+                new ArrayList<>(),
+                TeamStatus.UNAVAILABLE,
+                2
+        );
+
+        manager.addIncident(incident);
+        manager.addTeam(team);
+
+        assertThrows(
+                TeamUnavailableException.class,
+                () -> manager.assignTeam(incident, team)
+        );
+    }
+
+
+
+    @Test
+    void testAssignTeamAtCapacityThrowsException() {
+        IncidentManager manager = createManager();
+
+        RescueIncident incident = createIncident();
+        RescueTeam team = createTeam();
+
+        // Fill the team to its actual maximum capacity.
+        while (team.getCurrentWorkload()
+                < team.getMaxSimultaneousIncidents()) {
+
+            team.addAssignedIncident(createIncident());
+        }
+
+        manager.addIncident(incident);
+        manager.addTeam(team);
+
+        assertEquals(
+                team.getMaxSimultaneousIncidents(),
+                team.getCurrentWorkload()
+        );
+
+        assertThrows(
+                TeamUnavailableException.class,
+                () -> manager.assignTeam(incident, team)
+        );
+    }
+
+
+    @Test
+    void testMissingRequiredEquipmentThrowsException() {
+        IncidentManager manager = createManager();
+
+        Animal animal = new Animal(
+                "A002",
+                "Bird",
+                "Injured",
+                "First Aid"
+        );
+
+        Reporter reporter = new Reporter(
+                "R002",
+                "Jane Smith",
+                "0771234568",
+                "jane@example.com",
+                "Public"
+        );
+
+        RescueIncident incident = new RescueIncident(
+                "INC002",
+                animal,
+                1,
+                "Colombo",
+                false,
+                "Low",
+                reporter
+        );
+
+        RescueTeam team = new RescueTeam(
+                "T003",
+                "Bird Team",
+                new ArrayList<>(),
+                List.of("Bird"),
+                List.of("Transport"),
+                new ArrayList<>(),
+                TeamStatus.AVAILABLE,
+                2
+        );
+
+        manager.addIncident(incident);
+        manager.addTeam(team);
+
+        assertThrows(
+                MissingEquipmentException.class,
+                () -> manager.assignTeam(incident, team)
+        );
+    }
+
 }

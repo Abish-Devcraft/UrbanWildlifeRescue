@@ -8,8 +8,13 @@ import model.RescueIncident;
 import model.RescueTeam;
 import model.TeamStatus;
 
+import exception.TeamUnavailableException;
+import exception.MissingEquipmentException;
+
 import java.util.ArrayList;
 import java.util.List;
+
+import service.SystemLogger;
 
 public class IncidentManager {
 
@@ -26,24 +31,45 @@ public class IncidentManager {
         teamMatcher = new TeamMatcher();
     }
 
-    public void addIncident(RescueIncident incident) {
-        if (incident == null) {
-            throw new InvalidIncidentException("Incident cannot be null.");
-        }
 
-        for (RescueIncident existing : incidents) {
-            if (existing.getIncidentId().equalsIgnoreCase(
-                    incident.getIncidentId())) {
-                throw new InvalidIncidentException(
-                        "An incident with this ID already exists.");
-            }
-        }
+    public synchronized void addIncident(RescueIncident incident) {
+        validateIncident(incident);
+
+        priorityCalculator.updateIncidentPriority(incident);
+        incidents.add(incident);
+
+        SystemLogger.info(
+                "New incident created: " + incident.getIncidentId()
+        );
+    }
+
+    public synchronized void loadIncident(RescueIncident incident) {
+        validateIncident(incident);
 
         priorityCalculator.updateIncidentPriority(incident);
         incidents.add(incident);
     }
 
-    public void addTeam(RescueTeam team) {
+    private void validateIncident(RescueIncident incident) {
+        if (incident == null) {
+            throw new InvalidIncidentException(
+                    "Incident cannot be null."
+            );
+        }
+
+        for (RescueIncident existing : incidents) {
+            if (existing.getIncidentId().equalsIgnoreCase(
+                    incident.getIncidentId())) {
+
+                throw new InvalidIncidentException(
+                        "An incident with this ID already exists."
+                );
+            }
+        }
+    }
+
+
+    public synchronized void addTeam(RescueTeam team) {
         if (team == null) {
             throw new InvalidTeamException("Team cannot be null.");
         }
@@ -58,15 +84,15 @@ public class IncidentManager {
         teams.add(team);
     }
 
-    public List<RescueIncident> getAllIncidents() {
+    public synchronized List<RescueIncident> getAllIncidents() {
         return new ArrayList<>(incidents);
     }
 
-    public List<RescueTeam> getAllTeams() {
+    public synchronized List<RescueTeam> getAllTeams() {
         return new ArrayList<>(teams);
     }
 
-    public RescueIncident getIncidentById(String incidentId) {
+    public  synchronized RescueIncident getIncidentById(String incidentId) {
         if (incidentId == null || incidentId.isBlank()) {
             throw new InvalidIncidentException(
                     "Incident ID cannot be empty.");
@@ -83,7 +109,7 @@ public class IncidentManager {
                 "Incident not found: " + incidentId);
     }
 
-    public List<RescueTeam> findTeamsForIncident(
+    public synchronized List<RescueTeam> findTeamsForIncident(
             RescueIncident incident) {
 
         if (incident == null) {
@@ -93,13 +119,18 @@ public class IncidentManager {
         return teamMatcher.findSuitableTeams(incident, teams);
     }
 
-    public boolean assignTeam(RescueIncident incident, RescueTeam team) {
+
+    public synchronized boolean assignTeam(
+            RescueIncident incident, RescueTeam team) {
+
         if (incident == null) {
-            throw new InvalidIncidentException("Incident cannot be null.");
+            throw new InvalidIncidentException(
+                    "Incident cannot be null.");
         }
 
         if (team == null) {
-            throw new InvalidTeamException("Team cannot be null.");
+            throw new InvalidTeamException(
+                    "Team cannot be null.");
         }
 
         if (!incidents.contains(incident)) {
@@ -112,29 +143,71 @@ public class IncidentManager {
                     "Team is not registered with this manager.");
         }
 
+
         if (incident.getAssignedTeam() != null) {
             return false;
         }
 
-        if (team.getStatus() == TeamStatus.UNAVAILABLE
-                || team.getCurrentWorkload()
+        if (team.getStatus() == TeamStatus.UNAVAILABLE) {
+            throw new TeamUnavailableException(
+                    "Team " + team.getTeamName() + " is unavailable."
+            );
+        }
+
+        if (team.getCurrentWorkload()
                 >= team.getMaxSimultaneousIncidents()) {
+
+            throw new TeamUnavailableException(
+                    "Team " + team.getTeamName()
+                            + " has reached its maximum incident capacity."
+            );
+        }
+
+
+        if (incident.getAnimal() == null) {
             return false;
         }
 
-        if (!teamMatcher.isSuitable(team, incident)) {
+        String category =
+                incident.getAnimal().getAnimalCategory();
+
+        boolean categorySupported = false;
+
+        for (String supported : team.getSupportedCategories()) {
+            if (supported != null && category != null
+                    && supported.equalsIgnoreCase(category.trim())) {
+                categorySupported = true;
+                break;
+            }
+        }
+
+        if (!categorySupported) {
             return false;
         }
+
+
+        if (!teamMatcher.isSuitable(team, incident)) {
+            throw new MissingEquipmentException(
+                    "Team " + team.getTeamName()
+                            + " does not have the required skill or available equipment.");
+        }
+
 
         team.addAssignedIncident(incident);
         incident.setAssignedTeam(team);
         incident.setStatus(IncidentStatus.ASSIGNED);
         team.setStatus(TeamStatus.ASSIGNED);
+        SystemLogger.info(
+                "Team " + team.getTeamName()
+                        + " assigned to incident "
+                        + incident.getIncidentId()
+        );
 
         return true;
     }
 
-    public void updateIncidentStatus(
+
+    public synchronized void updateIncidentStatus(
             RescueIncident incident, IncidentStatus status) {
 
         if (incident == null) {
@@ -167,18 +240,23 @@ public class IncidentManager {
                 }
 
                 incident.setAssignedTeam(null);
+                SystemLogger.info(
+                        "Incident status updated: "
+                                + incident.getIncidentId()
+                                + " -> " + status
+                );
             }
         }
     }
 
-    public void updateIncidentStatus(
+    public synchronized void updateIncidentStatus(
             String incidentId, IncidentStatus status) {
 
         RescueIncident incident = getIncidentById(incidentId);
         updateIncidentStatus(incident, status);
     }
 
-    public List<RescueIncident> getPendingIncidents() {
+    public synchronized List<RescueIncident> getPendingIncidents() {
         List<RescueIncident> pending = new ArrayList<>();
 
         for (RescueIncident incident : incidents) {
