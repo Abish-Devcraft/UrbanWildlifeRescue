@@ -6,6 +6,7 @@ import file.IncidentFileManager;
 import file.TeamFileManager;
 import model.*;
 import service.IncidentManager;
+import model.TeamStatus;
 
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -42,7 +43,7 @@ public class FileHandlingTest {
                 Arrays.asList("Bird"),
                 Arrays.asList("Animal Handling"),
                 Arrays.asList(equipment),
-                "Available",
+                TeamStatus.AVAILABLE,
                 3
         );
 

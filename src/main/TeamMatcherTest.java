@@ -3,6 +3,7 @@ package main;
 
 import model.*;
 import service.TeamMatcher;
+import model.TeamStatus;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -35,7 +36,7 @@ public class TeamMatcherTest {
                 Arrays.asList("Bird"),
                 Arrays.asList("Animal Handling"),
                 Arrays.asList(equipment),
-                "Available",
+                TeamStatus.AVAILABLE,
                 3
         );
 

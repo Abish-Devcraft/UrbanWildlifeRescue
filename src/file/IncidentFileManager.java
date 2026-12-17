@@ -5,7 +5,6 @@ import model.Animal;
 import model.Reporter;
 import model.RescueIncident;
 import model.RescueTeam;
-
 import model.IncidentStatus;
 import model.PriorityLevel;
 import model.TeamStatus;
@@ -41,13 +40,11 @@ public class IncidentFileManager {
             "assignedTeamId"
     };
 
-    // Save incidents into a CSV file
     public void saveIncidents(
             List<RescueIncident> incidents,
             Path filePath) throws IOException {
 
         List<String[]> rows = new ArrayList<>();
-
         rows.add(HEADERS);
 
         for (RescueIncident incident : incidents) {
@@ -74,7 +71,6 @@ public class IncidentFileManager {
                     String.valueOf(incident.isImmediateDanger()),
                     incident.getEnvironmentalRisk(),
                     incident.getPriority().name(),
-                    incident.getStatus().name(),incident.getPriority().name(),
                     incident.getStatus().name(),
                     reporter.getPersonId(),
                     reporter.getName(),
@@ -91,7 +87,6 @@ public class IncidentFileManager {
         CsvUtil.writeCsv(filePath, rows);
     }
 
-    // Load incidents from a CSV file
     public List<RescueIncident> loadIncidents(
             Path filePath,
             List<RescueTeam> teams) throws IOException {
@@ -106,10 +101,17 @@ public class IncidentFileManager {
             teamMap.put(team.getTeamId(), team);
         }
 
-        // Skip the first row because it contains column headers
         for (int i = 1; i < rows.size(); i++) {
 
             String[] row = rows.get(i);
+
+            if (row.length != HEADERS.length) {
+                throw new IOException(
+                        "Invalid CSV row at line " + (i + 1)
+                                + ": expected " + HEADERS.length
+                                + " columns but found " + row.length
+                );
+            }
 
             Animal animal = new Animal(
                     row[1],
@@ -148,13 +150,11 @@ public class IncidentFileManager {
                     LocalDateTime.parse(row[16])
             );
 
-            // Restore the assigned team relationship
             String assignedTeamId = row[17];
 
             if (!assignedTeamId.isBlank()) {
 
-                RescueTeam assignedTeam =
-                        teamMap.get(assignedTeamId);
+                RescueTeam assignedTeam = teamMap.get(assignedTeamId);
 
                 if (assignedTeam != null) {
 

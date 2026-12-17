@@ -3,7 +3,8 @@ package main;
 
 import model.*;
 import service.IncidentManager;
-
+import model.IncidentStatus;
+import model.TeamStatus;
 import java.util.Arrays;
 
 public class IncidentManagerTest {
@@ -36,7 +37,7 @@ public class IncidentManagerTest {
                 Arrays.asList("Bird"),
                 Arrays.asList("Animal Handling"),
                 Arrays.asList(equipment),
-                "Available",
+                TeamStatus.AVAILABLE,
                 3
         );
 
@@ -90,7 +91,7 @@ public class IncidentManagerTest {
         System.out.println("Team workload: " + team.getCurrentWorkload());
 
         // Complete the incident
-        manager.updateIncidentStatus(incident, "Completed");
+        manager.updateIncidentStatus(incident, IncidentStatus.COMPLETED);
 
         System.out.println("Updated incident status: " + incident.getStatus());
         System.out.println("Updated team workload: " + team.getCurrentWorkload());
