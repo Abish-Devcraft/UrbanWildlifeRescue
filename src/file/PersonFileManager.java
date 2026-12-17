@@ -7,8 +7,10 @@ import model.RescueOfficer;
 import model.RescueCoordinator;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -28,6 +30,31 @@ public class PersonFileManager {
             "position"
     };
 
+
+    public void ensureFileExists(Path filePath) throws IOException {
+
+        if (filePath == null) {
+            throw new IllegalArgumentException(
+                    "File path cannot be null."
+            );
+        }
+
+        Path parent = filePath.getParent();
+
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+
+        if (!Files.exists(filePath)) {
+
+            List<String[]> rows = new ArrayList<>();
+            rows.add(HEADERS);
+
+            CsvUtil.writeCsv(filePath, rows);
+        }
+    }
+
+    // Save all people to CSV.
     public void savePeople(List<Person> people,
                            Path filePath) throws IOException {
 
@@ -35,6 +62,18 @@ public class PersonFileManager {
             throw new IllegalArgumentException(
                     "People list cannot be null."
             );
+        }
+
+        if (filePath == null) {
+            throw new IllegalArgumentException(
+                    "File path cannot be null."
+            );
+        }
+
+        Path parent = filePath.getParent();
+
+        if (parent != null) {
+            Files.createDirectories(parent);
         }
 
         List<String[]> rows = new ArrayList<>();
@@ -54,6 +93,7 @@ public class PersonFileManager {
 
             if (id == null || id.isBlank()
                     || !ids.add(id.toLowerCase(Locale.ROOT))) {
+
                 throw new IllegalArgumentException(
                         "Invalid or duplicate person ID: " + id
                 );
@@ -76,10 +116,12 @@ public class PersonFileManager {
                     person.getContactNumber(),
                     person.getEmail(),
                     person.getRole(),
-                    person.getUsername() == null ? "" : person.getUsername(),
-                    person.getPasswordHash() == null ? "" : person.getPasswordHash(),
-                    reporterType,
-                    position
+                    person.getUsername() == null
+                            ? "" : person.getUsername(),
+                    person.getPasswordHash() == null
+                            ? "" : person.getPasswordHash(),
+                    reporterType == null ? "" : reporterType,
+                    position == null ? "" : position
             };
 
             rows.add(row);
@@ -88,7 +130,10 @@ public class PersonFileManager {
         CsvUtil.writeCsv(filePath, rows);
     }
 
+    // Load all people from CSV.
     public List<Person> loadPeople(Path filePath) throws IOException {
+
+        ensureFileExists(filePath);
 
         List<String[]> rows = CsvUtil.readCsv(filePath);
 
@@ -99,7 +144,7 @@ public class PersonFileManager {
             throw new IOException("People CSV is empty.");
         }
 
-        if (!java.util.Arrays.equals(rows.get(0), HEADERS)) {
+        if (!Arrays.equals(rows.get(0), HEADERS)) {
             throw new IOException("Invalid people CSV headers.");
         }
 
@@ -114,6 +159,7 @@ public class PersonFileManager {
             }
 
             try {
+
                 String personId = row[0];
 
                 if (personId == null || personId.isBlank()) {
@@ -176,17 +222,18 @@ public class PersonFileManager {
                         );
                 }
 
-                if (!username.isBlank()) {
+                if (username != null && !username.isBlank()) {
                     person.setUsername(username);
                 }
 
-                if (!passwordHash.isBlank()) {
+                if (passwordHash != null && !passwordHash.isBlank()) {
                     person.setPasswordHash(passwordHash);
                 }
 
                 people.add(person);
 
             } catch (IllegalArgumentException e) {
+
                 throw new IOException(
                         "Invalid person data at CSV line "
                                 + (i + 1) + ": " + e.getMessage(),
