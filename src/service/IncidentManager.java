@@ -268,4 +268,30 @@ public class IncidentManager {
 
         return pending;
     }
+
+    public synchronized String generateIncidentId() {
+        int max = 0;
+        for (RescueIncident i : incidents) {
+            String digits = i.getIncidentId().replaceAll("\\D", "");
+            if (!digits.isEmpty() && digits.length() <= 6) {
+                max = Math.max(max, Integer.parseInt(digits));
+            }
+        }
+
+        String id;
+        boolean exists;
+        do {
+            max++;
+            id = String.format("INC-%04d", max);
+            exists = false;
+            for (RescueIncident i : incidents) {
+                if (i.getIncidentId().equalsIgnoreCase(id)) {
+                    exists = true;
+                    break;
+                }
+            }
+        } while (exists);
+
+        return id;
+    }
 }

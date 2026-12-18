@@ -30,8 +30,6 @@ public abstract class Person {
 
     private String username;
 
-    // Raw password is retained temporarily for compatibility.
-    // Only the hash will be persisted.
     private String password;
     private String passwordHash;
 
@@ -93,7 +91,7 @@ public abstract class Person {
         return username;
     }
 
-    // Legacy getter. Do not use this for persistence.
+
     public String getPassword() {
         return password;
     }
@@ -247,10 +245,10 @@ public abstract class Person {
 
     public abstract String getRole();
 
-    /** Application context set when the user logs in (used by role actions). */
+
     protected MainMenu app;
 
-    /** Each role shows its own menu and runs until the user logs out. */
+
     public abstract void showMenu(MainMenu app);
 
 
@@ -258,7 +256,8 @@ public abstract class Person {
 
         System.out.println("\n--- REGISTER RESCUE INCIDENT ---");
 
-        String incidentId = app.readText("Incident ID: ");
+        String incidentId = app.manager.generateIncidentId();
+        System.out.println("Generated Incident ID: " + incidentId);
 
         if (incidentExists(incidentId)) {
             System.out.println("Incident ID already exists.");

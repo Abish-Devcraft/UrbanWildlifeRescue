@@ -47,7 +47,10 @@ public class RescueCoordinator extends Person {
             System.out.println("14. Manage Incidents (CRUD)");
             System.out.println("15. Update My Profile");
             System.out.println("16. Run Concurrent Processing");
-            System.out.println("17. Logout");
+            System.out.println("17. GENERATE REPORT");
+            System.out.println("18. Exit");
+
+
             int choice = app.readInt("Enter choice: ");
             try {
                 switch (choice) {
@@ -67,7 +70,8 @@ public class RescueCoordinator extends Person {
                     case 14 -> manageIncidents();
                     case 15 -> updateCoordinatorProfile();
                     case 16 -> new ConcurrentProcessor().processAllConcurrently(app.manager);
-                    case 17 -> running = false;
+                    case 17 -> generateRescueReport();
+                    case 18 -> running = false;
                     default -> System.out.println("Invalid choice.");
                 }
             } catch (RuntimeException e) {
@@ -761,6 +765,23 @@ public class RescueCoordinator extends Person {
             System.out.println("Coordinator profile updated successfully.");
         } catch (IllegalArgumentException e) {
             System.out.println("Profile was not updated: " + e.getMessage());
+        }
+    }
+
+    private void generateRescueReport() {
+        try {
+            Path dir = Path.of("reports");
+            Files.createDirectories(dir);
+            IncidentReportGenerator gen = new IncidentReportGenerator();
+            List<RescueIncident> all = app.manager.getAllIncidents();
+            gen.generateCompletedReport(all, dir.resolve("completed_incidents.csv"));
+            gen.generatePendingReport(all, dir.resolve("pending_incidents.csv"));
+            gen.generateAllIncidentsReport(all, dir.resolve("all_incidents.csv"));
+            long done = all.stream().filter(i -> i.getStatus() == IncidentStatus.COMPLETED).count();
+            System.out.println("Rescue report saved in /reports. Completed: " + done
+                    + ", Pending: " + app.manager.getPendingIncidents().size());
+        } catch (IOException e) {
+            System.out.println("Report could not be saved: " + e.getMessage());
         }
     }
 

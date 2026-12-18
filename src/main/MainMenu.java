@@ -59,9 +59,7 @@ public class MainMenu {
 
     public boolean persistenceReady = true;
 
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
+
 
     public MainMenu() {
         initializeData();
@@ -161,8 +159,7 @@ public class MainMenu {
 
     public void ensureDefaultCoordinator() {
 
-        // A coordinator may have changed the default username. Preserve any
-        // existing coordinator account and its credentials across restarts.
+
         for (Person person : people) {
             if (person instanceof RescueCoordinator) {
                 System.out.println("Existing coordinator account found.");
@@ -193,8 +190,6 @@ public class MainMenu {
         Path teamFile = directory.resolve("teams.csv");
         Path incidentFile = directory.resolve("incidents.csv");
 
-        // An omitted file leaves the current dataset unchanged. A present but
-        // zero-byte file deliberately imports an empty dataset.
         List<Person> loadedPeople = Files.exists(peopleFile)
                 ? (Files.size(peopleFile) == 0 ? new ArrayList<>() : personFileManager.loadPeople(peopleFile))
                 : new ArrayList<>(people);
@@ -542,14 +537,13 @@ public class MainMenu {
             }
         }
 
-        // Validate name
         while (true) {
             name = readText("Name: ");
             if (!name.isBlank()) break;
             System.out.println("Name cannot be empty.");
         }
 
-        // Validate contact
+
         while (true) {
             contact = readText("Contact number: ");
 
@@ -572,7 +566,7 @@ public class MainMenu {
             }
         }
 
-        // Validate reporter type
+
         while (true) {
             type = readText("Reporter type: ");
 
@@ -581,7 +575,7 @@ public class MainMenu {
             System.out.println("Reporter type cannot be empty.");
         }
 
-        // Validate username
+
         while (true) {
             username = readText("Choose username: ");
 
@@ -594,7 +588,7 @@ public class MainMenu {
             }
         }
 
-        // Validate password
+
         while (true) {
             password = readText("Choose password: ");
 
@@ -650,16 +644,6 @@ public class MainMenu {
 
         return false;
     }
-
-
-
-
-
-    // =====================================================
-    // COORDINATOR CRUD MENUS
-    // =====================================================
-
-
 
 
 
