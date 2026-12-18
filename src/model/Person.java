@@ -1,6 +1,16 @@
 
 package model;
 
+import exception.*;
+import file.*;
+import main.MainMenu;
+import service.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+
+
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import java.security.MessageDigest;
@@ -236,4 +246,104 @@ public abstract class Person {
     }
 
     public abstract String getRole();
+
+    /** Application context set when the user logs in (used by role actions). */
+    protected MainMenu app;
+
+    /** Each role shows its own menu and runs until the user logs out. */
+    public abstract void showMenu(MainMenu app);
+
+
+    public void reportIncident() {
+
+        System.out.println("\n--- REGISTER RESCUE INCIDENT ---");
+
+        String incidentId = app.readText("Incident ID: ");
+
+        if (incidentExists(incidentId)) {
+            System.out.println("Incident ID already exists.");
+            return;
+        }
+
+        String animalId = app.readText("Animal ID: ");
+
+        if (animalExists(animalId)) {
+            System.out.println("Animal ID already exists.");
+            return;
+        }
+
+        String category = app.readText("Animal category: ");
+        String condition = app.readText("Animal condition: ");
+        String requirements = app.readText("Special requirements: ");
+
+        int number = app.readInt("Number of animals: ");
+
+        String location = app.readText("Location: ");
+
+        boolean danger = app.readYesNo(
+                "Is the animal in immediate danger? "
+        );
+
+        String risk = app.readText(
+                "Environmental risk (Low/Medium/High): "
+        );
+
+        Animal animal = new Animal(
+                animalId,
+                category,
+                condition,
+                requirements
+        );
+
+        RescueIncident incident = new RescueIncident(
+                incidentId,
+                animal,
+                number,
+                location,
+                danger,
+                risk,
+                this
+        );
+
+        app.manager.addIncident(incident);
+
+        app.saveAllData();
+
+        System.out.println("Incident registered successfully!");
+        System.out.println("Incident ID: " + incident.getIncidentId());
+        System.out.println("Priority: " + incident.getPriority());
+        System.out.println("Status: " + incident.getStatus());
+    }
+
+    protected boolean incidentExists(String id) {
+
+        for (RescueIncident incident : app.manager.getAllIncidents()) {
+
+            if (incident.getIncidentId().equalsIgnoreCase(id)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected boolean animalExists(String id) {
+
+        for (Animal animal : app.animals) {
+
+            if (animal.getAnimalId().equalsIgnoreCase(id)) {
+                return true;
+            }
+        }
+
+        for (RescueIncident incident : app.manager.getAllIncidents()) {
+
+            if (incident.getAnimal().getAnimalId().equalsIgnoreCase(id)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
 }

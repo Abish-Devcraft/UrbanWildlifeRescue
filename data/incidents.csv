@@ -1,2 +1,2 @@
 "incidentId","animalId","numberOfAnimals","location","immediateDanger","environmentalRisk","priority","status","reporterId","reportedAt","assignedTeamId"
-"10000","100001","1","near","false","medium","HIGH","REPORTED","100","2026-12-17T18:58:50",""
+"10000","100001","1","near","false","medium","MEDIUM","REPORTED","100","2026-12-17T18:58:50",""
